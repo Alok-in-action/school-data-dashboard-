@@ -1,14 +1,33 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daily Lab Tracker Dashboard</title>
+<html
+  lang="en"
+  class="light-style layout-menu-fixed layout-compact"
+  dir="ltr"
+  data-theme="theme-default"
+  data-assets-path="assets/"
+  data-template="vertical-menu-template-free">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
+    <title>EkStep Daily Lab Tracker by Alok</title>
+    <meta name="description" content="" />
     
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="assets/img/favicon/favicon.ico" />
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/vendor/fonts/boxicons.css" />
+    
+    <!-- Core CSS -->
+    <link rel="stylesheet" href="assets/vendor/css/core.css" class="template-customizer-core-css" />
+    <link rel="stylesheet" href="assets/vendor/css/theme-default.css" class="template-customizer-theme-css" />
+    <link rel="stylesheet" href="assets/css/demo.css" />
+    
+    <!-- Vendors CSS -->
+    <link rel="stylesheet" href="assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css" />
     
     <!-- PapaParse for CSV parsing -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
@@ -19,120 +38,320 @@
     <!-- html2pdf for PDF exporting -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-    <div class="dashboard-container">
-        <!-- Sidebar / Header Area -->
-        <header class="dashboard-header glass-panel">
-            <div class="header-title">
-                <h1>Daily Lab Tracker Dashboard</h1>
-                <p id="lastUpdated" class="last-updated">Last Updated: Loading...</p>
+    <!-- Helpers -->
+    <script src="assets/vendor/js/helpers.js"></script>
+    <!-- Custom Styles -->
+    <style>
+      .card {
+        border-radius: 1.5rem !important;
+      }
+      
+      @media print {
+        #layout-menu, #layout-navbar, .content-footer, #downloadPdfBtn {
+          display: none !important;
+        }
+        .layout-page, .content-wrapper, .container-xxl {
+          padding: 0 !important;
+          margin: 0 !important;
+          width: 100% !important;
+          max-width: 100% !important;
+        }
+        body {
+          background-color: white !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Layout wrapper -->
+    <div class="layout-wrapper layout-content-navbar">
+      <div class="layout-container">
+        
+        <!-- Menu -->
+        <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
+          <div class="app-brand demo">
+            <a href="index.html" class="app-brand-link">
+              <span class="app-brand-text demo menu-text fw-bolder ms-2" style="text-transform: capitalize;">EkStep Lab Tracker</span>
+            </a>
+            <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto d-block d-xl-none">
+              <i class="bx bx-chevron-left bx-sm align-middle"></i>
+            </a>
+          </div>
+          <div class="menu-inner-shadow"></div>
+          <ul class="menu-inner py-1">
+            <li class="menu-item active">
+              <a href="index.html" class="menu-link">
+                <i class="menu-icon tf-icons bx bx-home-circle"></i>
+                <div data-i18n="Analytics">Dashboard</div>
+              </a>
+            </li>
+            <li class="menu-item">
+              <a href="https://forms.gle/7VeaTuN1AWbzWjUL7" class="menu-link" target="_blank">
+                <i class="menu-icon tf-icons bx bx-detail"></i>
+                <div data-i18n="Form">Daily Lab Tracker Form</div>
+              </a>
+            </li>
+            <li class="menu-item">
+              <a href="https://docs.google.com/spreadsheets/d/1KYk6at1d_F1tBp9Yi3CoVacutJEsRo6ZhrVpfxg5neU/edit?usp=sharing" class="menu-link" target="_blank">
+                <i class="menu-icon tf-icons bx bx-table"></i>
+                <div data-i18n="Data Source">Google Sheet (Data)</div>
+              </a>
+            </li>
+          </ul>
+        </aside>
+        <!-- / Menu -->
+
+        <!-- Layout container -->
+        <div class="layout-page">
+          
+          <!-- Navbar -->
+          <nav class="layout-navbar container-xxl navbar navbar-expand-xl navbar-detached align-items-center bg-navbar-theme" id="layout-navbar">
+            <div class="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0 d-xl-none">
+              <a class="nav-item nav-link px-0 me-xl-4" href="javascript:void(0)">
+                <i class="bx bx-menu bx-sm"></i>
+              </a>
             </div>
-            
-            <div class="filters">
-                <div class="filter-group">
-                    <label for="startDate">Start:</label>
-                    <input type="date" id="startDate">
+
+            <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
+                <div class="d-flex align-items-center w-100 justify-content-between">
+                    <h5 class="mb-0 d-none d-md-block">EkStep Daily Lab Tracker by Alok</h5>
+                    <h5 class="mb-0 d-block d-md-none">EkStep Tracker</h5>
+                    <div class="d-flex align-items-center">
+                        <span id="lastUpdated" class="text-muted small me-3">Last Updated: Loading...</span>
+                        <button class="btn btn-sm btn-icon btn-outline-primary rounded-circle" onclick="refreshData()" title="Refresh Data">
+                            <i class="bx bx-refresh"></i>
+                        </button>
+                    </div>
                 </div>
-                <div class="filter-group">
-                    <label for="endDate">End:</label>
-                    <input type="date" id="endDate">
-                </div>
-                <div class="filter-group">
-                    <label for="schoolFilter">School:</label>
-                    <select id="schoolFilter">
-                        <option value="All">All Schools</option>
-                        <!-- Dynamic options will be added here -->
-                    </select>
-                </div>
-                <button id="downloadPdfBtn" class="btn-primary">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                    Download PDF
-                </button>
             </div>
-        </header>
+          </nav>
+          <!-- / Navbar -->
 
-        <!-- Main Content -->
-        <main class="dashboard-main">
-            <!-- Section 1: KPI Cards -->
-            <section class="kpi-section">
-                <div class="kpi-card glass-panel">
-                    <h3>Total Sessions (This Week)</h3>
-                    <div class="kpi-value" id="kpi-sessions">-</div>
+          <!-- Content wrapper -->
+          <div class="content-wrapper dashboard-main">
+            <!-- Content -->
+            <div class="container-xxl flex-grow-1 container-p-y">
+                
+                <!-- Filters -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="row gx-3 gy-2 align-items-center">
+                            <div class="col-md-3">
+                                <label for="startDate" class="form-label">Start Date:</label>
+                                <input type="date" id="startDate" class="form-control">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="endDate" class="form-label">End Date:</label>
+                                <input type="date" id="endDate" class="form-control">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="schoolFilter" class="form-label">School:</label>
+                                <select id="schoolFilter" class="form-select">
+                                    <option value="All">All Schools</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 text-md-end mt-4">
+                                <button id="downloadPdfBtn" class="btn btn-primary">
+                                    <i class="bx bx-download me-1"></i> Download PDF
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="kpi-card glass-panel">
-                    <h3>Avg Attendance</h3>
-                    <div class="kpi-value" id="kpi-attendance">-</div>
+                
+                <!-- KPI Cards -->
+                <div class="row">
+                    <!-- KPI 1 -->
+                    <div class="col-lg-2 col-md-4 col-6 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <span class="d-block mb-1">Total Sessions</span>
+                                <h3 class="card-title text-nowrap mb-2" id="kpi-sessions">-</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- KPI 2 -->
+                    <div class="col-lg-2 col-md-4 col-6 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <span class="d-block mb-1">Avg Attendance</span>
+                                <h3 class="card-title text-nowrap mb-2" id="kpi-attendance">-</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- KPI 3 -->
+                    <div class="col-lg-2 col-md-4 col-6 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <span class="d-block mb-1">Avg Completion</span>
+                                <h3 class="card-title text-nowrap mb-2" id="kpi-completion">-</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- KPI 4 -->
+                    <div class="col-lg-2 col-md-4 col-6 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <span class="d-block mb-1">Total Students</span>
+                                <h3 class="card-title text-nowrap mb-2" id="kpi-students">-</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- KPI 5 -->
+                    <div class="col-lg-2 col-md-4 col-6 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <span class="d-block mb-1">Avg Engagement</span>
+                                <h3 class="card-title text-nowrap mb-2" id="kpi-engagement">-</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- KPI 6 -->
+                    <div class="col-lg-2 col-md-4 col-6 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <span class="d-block mb-1">Open Issues</span>
+                                <h3 class="card-title text-nowrap mb-2 text-danger" id="kpi-issues">-</h3>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="kpi-card glass-panel">
-                    <h3>Avg Completion</h3>
-                    <div class="kpi-value" id="kpi-completion">-</div>
-                </div>
-                <div class="kpi-card glass-panel">
-                    <h3>Total Students</h3>
-                    <div class="kpi-value" id="kpi-students">-</div>
-                </div>
-                <div class="kpi-card glass-panel">
-                    <h3>Avg Engagement</h3>
-                    <div class="kpi-value" id="kpi-engagement">-</div>
-                </div>
-                <div class="kpi-card glass-panel">
-                    <h3>Open Issues</h3>
-                    <div class="kpi-value highlight-red" id="kpi-issues">-</div>
-                </div>
-            </section>
 
-            <!-- Section 2: Charts -->
-            <section class="charts-section">
-                <div class="chart-container glass-panel">
-                    <canvas id="attendanceChart"></canvas>
+                <!-- Charts -->
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <div class="card h-100">
+                            <div class="card-header d-flex align-items-center justify-content-between">
+                                <h5 class="card-title m-0 me-2">Attendance Rate by School</h5>
+                            </div>
+                            <div class="card-body" style="position: relative; height:300px;">
+                                <canvas id="attendanceChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <div class="card h-100">
+                            <div class="card-header d-flex align-items-center justify-content-between">
+                                <h5 class="card-title m-0 me-2">Engagement Score Trend</h5>
+                            </div>
+                            <div class="card-body" style="position: relative; height:300px;">
+                                <canvas id="engagementChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <div class="card h-100">
+                            <div class="card-header d-flex align-items-center justify-content-between">
+                                <h5 class="card-title m-0 me-2">Activity Completion Rate</h5>
+                            </div>
+                            <div class="card-body" style="position: relative; height:300px;">
+                                <canvas id="completionChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <div class="card h-100">
+                            <div class="card-header d-flex align-items-center justify-content-between">
+                                <h5 class="card-title m-0 me-2">Technical Issues Distribution</h5>
+                            </div>
+                            <div class="card-body" style="position: relative; height:300px;">
+                                <canvas id="issuesPieChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 mb-4">
+                        <div class="card h-100">
+                            <div class="card-header d-flex align-items-center justify-content-between">
+                                <h5 class="card-title m-0 me-2">Daily Lab Sessions Over Time</h5>
+                            </div>
+                            <div class="card-body" style="position: relative; height:300px;">
+                                <canvas id="dailySessionsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 mb-4">
+                        <div class="card h-100">
+                            <div class="card-header d-flex align-items-center justify-content-between">
+                                <h5 class="card-title m-0 me-2">Students Affected by Technical Issues</h5>
+                            </div>
+                            <div class="card-body" style="position: relative; height:300px;">
+                                <canvas id="studentsAffectedChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="chart-container glass-panel">
-                    <canvas id="engagementChart"></canvas>
-                </div>
-                <div class="chart-container glass-panel">
-                    <canvas id="completionChart"></canvas>
-                </div>
-                <div class="chart-container glass-panel">
-                    <canvas id="issuesPieChart"></canvas>
-                </div>
-                <div class="chart-container glass-panel chart-span-2">
-                    <canvas id="dailySessionsChart"></canvas>
-                </div>
-                <div class="chart-container glass-panel chart-span-2">
-                    <canvas id="studentsAffectedChart"></canvas>
-                </div>
-            </section>
 
-            <!-- Section 4: Detailed Data Table -->
-            <section class="table-section glass-panel">
-                <h2>Latest Lab Sessions (Last 10)</h2>
-                <div class="table-responsive">
-                    <table id="dataTable">
-                        <thead>
-                            <tr>
-                                <th>Date</th>
-                                <th>School</th>
-                                <th>Class</th>
-                                <th>Attendance %</th>
-                                <th>Completion Rate %</th>
-                                <th>Engagement</th>
-                                <th>Issues (Y/N)</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <!-- Dynamic rows will be inserted here -->
-                        </tbody>
-                    </table>
+                <!-- Table -->
+                <div class="card">
+                    <h5 class="card-header">Latest Lab Sessions (Last 10)</h5>
+                    <div class="table-responsive text-nowrap">
+                        <table id="dataTable" class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>School</th>
+                                    <th>Class</th>
+                                    <th>Attendance %</th>
+                                    <th>Completion Rate %</th>
+                                    <th>Engagement</th>
+                                    <th>Issues (Y/N)</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="table-border-bottom-0">
+                                <!-- Dynamic rows -->
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
-            </section>
-        </main>
+
+                <!-- Active Problems -->
+                <div class="card mt-4 border-danger">
+                    <h5 class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bx bx-error-circle text-danger me-2"></i>Active Problems</span>
+                        <span id="activeProblemsCount" class="badge bg-danger rounded-pill">0</span>
+                    </h5>
+                    <div class="card-body mt-2">
+                        <div id="activeProblemsContainer" class="row gx-3 gy-4">
+                            <!-- Dynamic open problem cards will be injected here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- / Content -->
+
+            <!-- Footer -->
+            <footer class="content-footer footer bg-footer-theme">
+              <div class="container-xxl d-flex flex-wrap justify-content-between py-2 flex-md-row flex-column">
+                <div class="mb-2 mb-md-0">
+                  EkStep Daily Lab Tracker by Alok
+                </div>
+              </div>
+            </footer>
+            <!-- / Footer -->
+
+            <div class="content-backdrop fade"></div>
+          </div>
+          <!-- Content wrapper -->
+        </div>
+        <!-- / Layout page -->
+      </div>
+      <!-- Overlay -->
+      <div class="layout-overlay layout-menu-toggle"></div>
     </div>
+    <!-- / Layout wrapper -->
 
-    <!-- Custom JS -->
+    <!-- Core JS -->
+    <script src="assets/vendor/libs/jquery/jquery.js"></script>
+    <script src="assets/vendor/libs/popper/popper.js"></script>
+    <script src="assets/vendor/js/bootstrap.js"></script>
+    <script src="assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js"></script>
+    <script src="assets/vendor/js/menu.js"></script>
+    
+    <!-- Main JS -->
+    <script src="assets/js/main.js"></script>
+
+    <!-- Custom App JS -->
     <script src="app.js"></script>
-</body>
+  </body>
 </html>

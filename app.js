@@ -3,6 +3,7 @@ const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQRoWAODX43j9Ri
 // Global data store
 let rawData = [];
 let chartInstances = {};
+let solvedIssues = JSON.parse(localStorage.getItem('solvedIssues') || '[]');
 
 // Colors for charts
 const colors = {
@@ -52,6 +53,11 @@ function fetchData() {
                 
                 // Set default status if missing
                 row.Status = row.Status || (row['Was the issue resolved during the session?'] === 'Yes' || row['Was the issue resolved during the session?'] === 'fully resolved' ? 'Closed' : (row['Did you face any technical issues today?'] === 'Yes' ? 'Open' : 'Closed'));
+                
+                // Override status if marked as solved locally
+                if (solvedIssues.includes(row.Timestamp)) {
+                    row.Status = 'Closed';
+                }
                 return row;
             });
             
@@ -70,12 +76,32 @@ function fetchData() {
             
             // Update timestamp
             document.getElementById('lastUpdated').innerText = `Last Updated: ${new Date().toLocaleTimeString()}`;
+            const btn = document.querySelector('button[onclick="refreshData()"]');
+            if (btn) {
+                btn.innerHTML = '<i class="bx bx-refresh"></i>';
+                btn.disabled = false;
+            }
         },
         error: function(err) {
             console.error("Error fetching CSV:", err);
             document.getElementById('lastUpdated').innerText = "Error loading data.";
+            const btn = document.querySelector('button[onclick="refreshData()"]');
+            if (btn) {
+                btn.innerHTML = '<i class="bx bx-refresh"></i>';
+                btn.disabled = false;
+            }
         }
     });
+}
+
+window.refreshData = function() {
+    const btn = document.querySelector('button[onclick="refreshData()"]');
+    if (btn) {
+        btn.innerHTML = '<i class="bx bx-loader-alt bx-spin"></i>';
+        btn.disabled = true;
+    }
+    document.getElementById('lastUpdated').innerText = `Last Updated: Fetching...`;
+    fetchData();
 }
 
 function populateSchoolFilter() {
@@ -106,6 +132,7 @@ function updateDashboard(selectedSchool, startDate, endDate) {
     renderDailySessionsChart(filteredData);
     renderStudentsAffectedChart(filteredData);
     renderDataTable(filteredData);
+    renderActiveProblems(filteredData);
 }
 
 function updateKPIs(data) {
@@ -143,9 +170,9 @@ function createChart(canvasId, config) {
     }
     const ctx = document.getElementById(canvasId).getContext('2d');
     
-    // Global defaults for dark mode
-    Chart.defaults.color = '#94a3b8';
-    Chart.defaults.borderColor = 'rgba(255,255,255,0.05)';
+    // Global defaults for light mode
+    Chart.defaults.color = '#566a7f';
+    Chart.defaults.borderColor = '#d9dee3';
     
     chartInstances[canvasId] = new Chart(ctx, config);
 }
@@ -177,7 +204,7 @@ function renderAttendanceChart(data) {
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { title: { display: true, text: 'Attendance Rate by School', color: '#f8fafc' } }
+            plugins: { title: { display: false } }
         }
     });
 }
@@ -212,7 +239,7 @@ function renderEngagementChart(data) {
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { title: { display: true, text: 'Engagement Score Trend', color: '#f8fafc' } },
+            plugins: { title: { display: false } },
             scales: { y: { min: 1, max: 5 } }
         }
     });
@@ -244,7 +271,7 @@ function renderCompletionChart(data) {
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { title: { display: true, text: 'Activity Completion Rate by School', color: '#f8fafc' } }
+            plugins: { title: { display: false } }
         }
     });
 }
@@ -278,7 +305,7 @@ function renderIssuesPieChart(data) {
             responsive: true,
             maintainAspectRatio: false,
             plugins: { 
-                title: { display: true, text: 'Technical Issues Distribution', color: '#f8fafc' },
+                title: { display: false },
                 legend: { position: 'bottom' }
             }
         }
@@ -310,7 +337,7 @@ function renderDailySessionsChart(data) {
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { title: { display: true, text: 'Daily Lab Sessions Over Time', color: '#f8fafc' } }
+            plugins: { title: { display: false } }
         }
     });
 }
@@ -342,7 +369,7 @@ function renderStudentsAffectedChart(data) {
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { title: { display: true, text: 'Students Affected by Technical Issues', color: '#f8fafc' } }
+            plugins: { title: { display: false } }
         }
     });
 }
@@ -375,28 +402,25 @@ function renderDataTable(data) {
         // Attendance
         const tdAtt = document.createElement('td');
         const attPct = row.attendance_rate;
-        tdAtt.textContent = (attPct * 100).toFixed(0) + '%';
-        if (attPct < 0.6) tdAtt.className = 'bg-red';
-        else if (attPct < 0.8) tdAtt.className = 'bg-yellow';
-        else tdAtt.className = 'bg-green';
+        if (attPct < 0.6) tdAtt.innerHTML = `<span class="badge bg-label-danger">${(attPct * 100).toFixed(0)}%</span>`;
+        else if (attPct < 0.8) tdAtt.innerHTML = `<span class="badge bg-label-warning">${(attPct * 100).toFixed(0)}%</span>`;
+        else tdAtt.innerHTML = `<span class="badge bg-label-success">${(attPct * 100).toFixed(0)}%</span>`;
         tr.appendChild(tdAtt);
         
         // Completion
         const tdComp = document.createElement('td');
         const compPct = row.completion_rate;
-        tdComp.textContent = (compPct * 100).toFixed(0) + '%';
-        if (compPct < 0.5) tdComp.className = 'bg-red';
-        else if (compPct < 0.75) tdComp.className = 'bg-orange';
-        else tdComp.className = 'bg-green';
+        if (compPct < 0.5) tdComp.innerHTML = `<span class="badge bg-label-danger">${(compPct * 100).toFixed(0)}%</span>`;
+        else if (compPct < 0.75) tdComp.innerHTML = `<span class="badge bg-label-warning">${(compPct * 100).toFixed(0)}%</span>`;
+        else tdComp.innerHTML = `<span class="badge bg-label-success">${(compPct * 100).toFixed(0)}%</span>`;
         tr.appendChild(tdComp);
         
         // Engagement
         const tdEng = document.createElement('td');
         const eng = row['How engaged were students today?'] || 0;
-        tdEng.textContent = eng;
-        if (eng <= 2) tdEng.className = 'text-red';
-        else if (eng === 3) tdEng.className = 'text-orange';
-        else tdEng.className = 'text-green';
+        if (eng <= 2) tdEng.innerHTML = `<span class="badge bg-label-danger">${eng}</span>`;
+        else if (eng === 3) tdEng.innerHTML = `<span class="badge bg-label-warning">${eng}</span>`;
+        else tdEng.innerHTML = `<span class="badge bg-label-success">${eng}</span>`;
         tr.appendChild(tdEng);
         
         // Issues
@@ -407,34 +431,153 @@ function renderDataTable(data) {
         // Status
         const tdStatus = document.createElement('td');
         const status = row.Status;
-        tdStatus.textContent = status;
-        if (status === 'Open') tdStatus.className = 'bg-red';
-        else if (status === 'In Progress') tdStatus.className = 'bg-yellow';
-        else tdStatus.className = 'bg-green';
+        if (status === 'Open') tdStatus.innerHTML = `<span class="badge bg-label-danger">${status}</span>`;
+        else if (status === 'In Progress') tdStatus.innerHTML = `<span class="badge bg-label-warning">${status}</span>`;
+        else tdStatus.innerHTML = `<span class="badge bg-label-success">${status}</span>`;
         tr.appendChild(tdStatus);
         
         tbody.appendChild(tr);
     });
 }
 
+function renderActiveProblems(data) {
+    const container = document.getElementById('activeProblemsContainer');
+    const countBadge = document.getElementById('activeProblemsCount');
+    if (!container) return;
+    
+    container.innerHTML = '';
+    
+    // Filter open/in-progress issues
+    const activeProblems = data.filter(row => row.Status === 'Open' || row.Status === 'In Progress');
+    countBadge.textContent = activeProblems.length;
+    
+    if (activeProblems.length === 0) {
+        container.innerHTML = '<div class="col-12 text-center text-muted py-5"><i class="bx bx-check-circle fs-1 mb-3 d-block text-success"></i><h5 class="text-success">All clear!</h5><p>No active problems found.</p></div>';
+        return;
+    }
+    
+    // Sort by most recent
+    const sorted = [...activeProblems].sort((a, b) => new Date(b.Timestamp) - new Date(a.Timestamp));
+    
+    sorted.forEach(row => {
+        const issuesText = row['Select all that apply'] || row['Did you face any technical issues today?'] || 'Unknown Issue';
+        const description = row['Briefly describe the issue (Optional)'] || 'No description provided.';
+        const school = row['Select Your School'] || 'Unknown School';
+        const date = row['Date of Lab Session'] || 'Unknown Date';
+        const ts = row.Timestamp;
+        
+        const col = document.createElement('div');
+        col.className = 'col-md-6 col-xl-4';
+        
+        col.innerHTML = `
+            <div class="card border border-danger shadow-none h-100" style="background-color: rgba(255, 62, 29, 0.05);">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h6 class="card-title text-danger mb-0"><i class="bx bx-error me-1"></i>${issuesText.split(',')[0]}...</h6>
+                        <span class="badge bg-label-danger">${date}</span>
+                    </div>
+                    <p class="card-text small mb-2"><i class="bx bx-building me-1"></i> <strong>${school}</strong></p>
+                    <p class="card-text small mb-4 fst-italic">"${description}"</p>
+                    <button class="btn btn-sm btn-danger w-100 mt-auto" onclick="markProblemSolved('${ts}')">
+                        <i class="bx bx-check me-1"></i> Mark as Solved
+                    </button>
+                </div>
+            </div>
+        `;
+        container.appendChild(col);
+    });
+}
+
+window.markProblemSolved = function(timestamp) {
+    if (!solvedIssues.includes(timestamp)) {
+        solvedIssues.push(timestamp);
+        localStorage.setItem('solvedIssues', JSON.stringify(solvedIssues));
+        
+        // Update rawData directly
+        const row = rawData.find(r => r.Timestamp === timestamp);
+        if (row) {
+            row.Status = 'Closed';
+        }
+        
+        // Trigger dashboard re-render
+        const school = document.getElementById('schoolFilter').value;
+        const start = document.getElementById('startDate').value;
+        const end = document.getElementById('endDate').value;
+        updateDashboard(school, start, end);
+    }
+}
+
 function downloadPDF() {
-    const element = document.querySelector('.dashboard-main');
+    // If running directly from file://, html2canvas will crash due to strict CORS rules. Fallback to native print immediately.
+    if (window.location.protocol === 'file:') {
+        alert("Since you are running this file locally (without a web server), the PDF generator cannot load styles due to browser security rules. We will use your browser's native Print feature instead. Please select 'Save as PDF'.");
+        window.print();
+        return;
+    }
+
+    // Target the inner content container to avoid layout wrapper overflow issues
+    const element = document.querySelector('.container-xxl.flex-grow-1');
+    if (!element) {
+        alert('Could not find content to generate PDF.');
+        return;
+    }
+
+    // Convert canvases to images to prevent html2canvas crashing or expanding infinitely
+    const canvases = element.querySelectorAll('canvas');
+    const placeholders = [];
+    
+    canvases.forEach(canvas => {
+        try {
+            const img = document.createElement('img');
+            img.src = canvas.toDataURL('image/png');
+            img.style.width = canvas.offsetWidth + 'px';
+            img.style.height = canvas.offsetHeight + 'px';
+            img.className = canvas.className;
+            
+            canvas.style.display = 'none';
+            canvas.parentNode.insertBefore(img, canvas);
+            placeholders.push({ canvas, img });
+        } catch (e) {
+            console.warn("Could not convert canvas to image", e);
+        }
+    });
+
     const opt = {
         margin:       10,
         filename:     'Lab_Performance_Report.pdf',
         image:        { type: 'jpeg', quality: 0.98 },
-        html2canvas:  { scale: 2, useCORS: true },
+        html2canvas:  { scale: 2, useCORS: true }, 
         jsPDF:        { unit: 'mm', format: 'a3', orientation: 'landscape' }
     };
     
     // Add a loading state to button
     const btn = document.getElementById('downloadPdfBtn');
+    if (!btn) return;
+    
     const originalText = btn.innerHTML;
-    btn.innerHTML = "Generating PDF...";
+    btn.innerHTML = '<i class="bx bx-loader-alt bx-spin me-1"></i> Generating...';
     btn.disabled = true;
 
     html2pdf().set(opt).from(element).save().then(() => {
+        // Restore canvases
+        placeholders.forEach(pair => {
+            pair.canvas.style.display = '';
+            if (pair.img.parentNode) pair.img.parentNode.removeChild(pair.img);
+        });
         btn.innerHTML = originalText;
         btn.disabled = false;
+    }).catch(err => {
+        console.error("PDF Generation Error:", err);
+        // Restore canvases
+        placeholders.forEach(pair => {
+            pair.canvas.style.display = '';
+            if (pair.img.parentNode) pair.img.parentNode.removeChild(pair.img);
+        });
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        
+        // Fallback to native print
+        alert("The automatic PDF generator encountered an issue. Falling back to your browser's native Print dialog. Please select 'Save as PDF'.");
+        window.print();
     });
 }
