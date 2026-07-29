@@ -576,8 +576,8 @@ function downloadPDF() {
         btn.innerHTML = originalText;
         btn.disabled = false;
         
-        // Fallback to native print
-        alert("The automatic PDF generator encountered an issue. Falling back to your browser's native Print dialog. Please select 'Save as PDF'.");
+        // Fallback to native print silently if html2pdf fails
+        console.warn("Falling back to native print dialog.");
         window.print();
     });
 }
