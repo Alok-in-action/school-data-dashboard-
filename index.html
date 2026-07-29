@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Lab Tracker Dashboard</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- PapaParse for CSV parsing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    
+    <!-- Chart.js for visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- html2pdf for PDF exporting -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar / Header Area -->
+        <header class="dashboard-header glass-panel">
+            <div class="header-title">
+                <h1>Daily Lab Tracker Dashboard</h1>
+                <p id="lastUpdated" class="last-updated">Last Updated: Loading...</p>
+            </div>
+            
+            <div class="filters">
+                <div class="filter-group">
+                    <label for="startDate">Start:</label>
+                    <input type="date" id="startDate">
+                </div>
+                <div class="filter-group">
+                    <label for="endDate">End:</label>
+                    <input type="date" id="endDate">
+                </div>
+                <div class="filter-group">
+                    <label for="schoolFilter">School:</label>
+                    <select id="schoolFilter">
+                        <option value="All">All Schools</option>
+                        <!-- Dynamic options will be added here -->
+                    </select>
+                </div>
+                <button id="downloadPdfBtn" class="btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    Download PDF
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <!-- Section 1: KPI Cards -->
+            <section class="kpi-section">
+                <div class="kpi-card glass-panel">
+                    <h3>Total Sessions (This Week)</h3>
+                    <div class="kpi-value" id="kpi-sessions">-</div>
+                </div>
+                <div class="kpi-card glass-panel">
+                    <h3>Avg Attendance</h3>
+                    <div class="kpi-value" id="kpi-attendance">-</div>
+                </div>
+                <div class="kpi-card glass-panel">
+                    <h3>Avg Completion</h3>
+                    <div class="kpi-value" id="kpi-completion">-</div>
+                </div>
+                <div class="kpi-card glass-panel">
+                    <h3>Total Students</h3>
+                    <div class="kpi-value" id="kpi-students">-</div>
+                </div>
+                <div class="kpi-card glass-panel">
+                    <h3>Avg Engagement</h3>
+                    <div class="kpi-value" id="kpi-engagement">-</div>
+                </div>
+                <div class="kpi-card glass-panel">
+                    <h3>Open Issues</h3>
+                    <div class="kpi-value highlight-red" id="kpi-issues">-</div>
+                </div>
+            </section>
+
+            <!-- Section 2: Charts -->
+            <section class="charts-section">
+                <div class="chart-container glass-panel">
+                    <canvas id="attendanceChart"></canvas>
+                </div>
+                <div class="chart-container glass-panel">
+                    <canvas id="engagementChart"></canvas>
+                </div>
+                <div class="chart-container glass-panel">
+                    <canvas id="completionChart"></canvas>
+                </div>
+                <div class="chart-container glass-panel">
+                    <canvas id="issuesPieChart"></canvas>
+                </div>
+                <div class="chart-container glass-panel chart-span-2">
+                    <canvas id="dailySessionsChart"></canvas>
+                </div>
+                <div class="chart-container glass-panel chart-span-2">
+                    <canvas id="studentsAffectedChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Section 4: Detailed Data Table -->
+            <section class="table-section glass-panel">
+                <h2>Latest Lab Sessions (Last 10)</h2>
+                <div class="table-responsive">
+                    <table id="dataTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>School</th>
+                                <th>Class</th>
+                                <th>Attendance %</th>
+                                <th>Completion Rate %</th>
+                                <th>Engagement</th>
+                                <th>Issues (Y/N)</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Dynamic rows will be inserted here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="app.js"></script>
+</body>
+</html>
